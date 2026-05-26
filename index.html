@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nederlands in het restaurant — flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #fffdf8;
+    --ink: #1a1714;
+    --ink-muted: #6b6560;
+    --ink-faint: #b0aa9f;
+    --accent-klant: #2d5a3d;
+    --accent-klant-bg: #e8f2ec;
+    --accent-serv: #3d2d5a;
+    --accent-serv-bg: #ede8f2;
+    --accent-beide: #5a3d2d;
+    --accent-beide-bg: #f2ede8;
+    --border: rgba(26,23,20,0.1);
+    --card-shadow: 4px 6px 0px rgba(26,23,20,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+
+  header p {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .filter-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 400;
+    padding: 6px 16px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .filter-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .filter-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .stats {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-bottom: 2rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .stats span { color: var(--ink); font-weight: 500; }
+
+  .deck {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .card-wrap {
+    perspective: 1000px;
+    height: 180px;
+    cursor: pointer;
+  }
+
+  .card-wrap.hidden { display: none; }
+
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card-wrap.flipped .card-inner { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1.2rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--card-shadow);
+  }
+
+  .card-back {
+    transform: rotateY(180deg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .card-back .card-main { color: var(--bg); }
+  .card-back .card-hint { color: rgba(245,240,232,0.5); }
+  .card-back .role-tag { opacity: 0.4; }
+
+  .card-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--ink);
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.8rem;
+  }
+
+  .role-tag {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .role-klant .role-tag { background: var(--accent-klant-bg); color: var(--accent-klant); }
+  .role-serveerster .role-tag { background: var(--accent-serv-bg); color: var(--accent-serv); }
+  .role-beide .role-tag { background: var(--accent-beide-bg); color: var(--accent-beide); }
+
+  .card-hint {
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.03em;
+  }
+
+  .group-label {
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  .progress-bar-wrap {
+    max-width: 960px;
+    margin: 0 auto 1.5rem;
+    background: var(--border);
+    height: 2px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--ink);
+    transition: width 0.3s;
+    border-radius: 2px;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .action-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 400;
+    padding: 8px 24px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .action-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .action-btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .action-btn.primary:hover { opacity: 0.8; }
+
+  footer {
+    text-align: center;
+    margin-top: 3rem;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nederlands in het restaurant</h1>
+  <p>A2 woordenschat · klik op een kaart om te draaien</p>
+</header>
+
+<div class="controls">
+  <button class="filter-btn active" onclick="filter('all',this)">Alles</button>
+  <button class="filter-btn" onclick="filter('klant',this)">Klant</button>
+  <button class="filter-btn" onclick="filter('serveerster',this)">Serveerster</button>
+  <button class="filter-btn" onclick="filter('beide',this)">Beiden</button>
+</div>
+
+<div class="stats">
+  <span id="flipped-count">0</span> van <span id="total-count">0</span> omgedraaid
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+</div>
+
+<div class="deck" id="deck"></div>
+
+<div class="actions">
+  <button class="action-btn" onclick="resetAll()">Opnieuw</button>
+  <button class="action-btn" onclick="shuffleDeck()">Schudden</button>
+</div>
+
+<footer>Nederlands als Tweede Taal — A2 Restaurant</footer>
+
+<script>
+const vocab = [
+  { nl: "Ik wil een tafel reserveren.", en: "I'd like to reserve a table.", role: "klant", group: "Reserveren" },
+  { nl: "Heeft u een tafel voor twee personen?", en: "Do you have a table for two?", role: "klant", group: "Reserveren" },
+  { nl: "Voor vanavond om zeven uur.", en: "For tonight at seven o'clock.", role: "klant", group: "Reserveren" },
+  { nl: "Op welke naam?", en: "Under which name?", role: "serveerster", group: "Reserveren" },
+  { nl: "Welkom! Heeft u gereserveerd?", en: "Welcome! Do you have a reservation?", role: "serveerster", group: "Begroeting" },
+  { nl: "Volgt u mij, alstublieft.", en: "Please follow me.", role: "serveerster", group: "Begroeting" },
+  { nl: "Hier is uw tafel.", en: "Here is your table.", role: "serveerster", group: "Begroeting" },
+  { nl: "Kan ik u iets te drinken brengen?", en: "Can I bring you something to drink?", role: "serveerster", group: "Begroeting" },
+  { nl: "Mag ik de menukaart?", en: "May I have the menu?", role: "klant", group: "Menukaart" },
+  { nl: "Wat is de soep van de dag?", en: "What is the soup of the day?", role: "klant", group: "Menukaart" },
+  { nl: "Heeft u ook een vegetarisch gerecht?", en: "Do you also have a vegetarian dish?", role: "klant", group: "Menukaart" },
+  { nl: "Wat raadt u aan?", en: "What do you recommend?", role: "klant", group: "Menukaart" },
+  { nl: "Ik wil graag de kipsoep.", en: "I would like the chicken soup.", role: "klant", group: "Bestellen" },
+  { nl: "Voor mij de salade, alstublieft.", en: "The salad for me, please.", role: "klant", group: "Bestellen" },
+  { nl: "Ik neem hetzelfde.", en: "I'll have the same.", role: "klant", group: "Bestellen" },
+  { nl: "Mag ik ook een glas water?", en: "May I also have a glass of water?", role: "klant", group: "Bestellen" },
+  { nl: "Bent u klaar om te bestellen?", en: "Are you ready to order?", role: "serveerster", group: "Bedienen" },
+  { nl: "Wat mag het zijn?", en: "What will it be?", role: "serveerster", group: "Bedienen" },
+  { nl: "Smakelijk eten!", en: "Enjoy your meal!", role: "serveerster", group: "Bedienen" },
+  { nl: "Heeft u nog iets nodig?", en: "Do you need anything else?", role: "serveerster", group: "Bedienen" },
+  { nl: "Het smaakt heerlijk!", en: "It tastes delicious!", role: "beide", group: "Tijdens het eten" },
+  { nl: "Is alles naar wens?", en: "Is everything to your liking?", role: "beide", group: "Tijdens het eten" },
+  { nl: "Ik heb een vork nodig.", en: "I need a fork.", role: "klant", group: "Tijdens het eten" },
+  { nl: "Mag ik nog wat brood?", en: "May I have some more bread?", role: "klant", group: "Tijdens het eten" },
+  { nl: "Mag ik de rekening?", en: "May I have the bill?", role: "klant", group: "Rekening" },
+  { nl: "Kan ik met pin betalen?", en: "Can I pay by card?", role: "klant", group: "Rekening" },
+  { nl: "Alles bij elkaar, alstublieft.", en: "All together, please.", role: "klant", group: "Rekening" },
+  { nl: "Kunt u het splitsen?", en: "Can you split it?", role: "klant", group: "Rekening" },
+  { nl: "Dankuwel!", en: "Thank you! (formal)", role: "beide", group: "Afscheid" },
+  { nl: "Tot ziens!", en: "Goodbye!", role: "beide", group: "Afscheid" },
+  { nl: "Fijne avond nog!", en: "Have a nice evening!", role: "beide", group: "Afscheid" },
+  { nl: "Graag gedaan.", en: "You're welcome.", role: "beide", group: "Afscheid" },
+];
+
+let currentFilter = 'all';
+let flippedSet = new Set();
+let order = vocab.map((_,i)=>i);
+
+function shuffle(arr) {
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+function getFiltered() {
+  return order.filter(i => currentFilter === 'all' || vocab[i].role === currentFilter || (currentFilter === 'beide' && vocab[i].role === 'beide'));
+}
+
+function render() {
+  const deck = document.getElementById('deck');
+  const filtered = getFiltered();
+  deck.innerHTML = '';
+  filtered.forEach(i => {
+    const v = vocab[i];
+    const wrap = document.createElement('div');
+    wrap.className = `card-wrap role-${v.role}`;
+    wrap.dataset.idx = i;
+    if(flippedSet.has(i)) wrap.classList.add('flipped');
+    wrap.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face">
+          <div class="card-main">${v.nl}</div>
+          <div class="card-footer">
+            <span class="group-label">${v.group}</span>
+            <span class="role-tag">${v.role}</span>
+          </div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-main">${v.en}</div>
+          <div class="card-footer">
+            <span class="card-hint">klik om terug te draaien</span>
+            <span class="role-tag">${v.role}</span>
+          </div>
+        </div>
+      </div>`;
+    wrap.addEventListener('click', () => toggleCard(wrap, i));
+    deck.appendChild(wrap);
+  });
+  updateStats();
+}
+
+function toggleCard(wrap, idx) {
+  wrap.classList.toggle('flipped');
+  if(wrap.classList.contains('flipped')) flippedSet.add(idx);
+  else flippedSet.delete(idx);
+  updateStats();
+}
+
+function updateStats() {
+  const filtered = getFiltered();
+  const flippedVisible = filtered.filter(i => flippedSet.has(i)).length;
+  document.getElementById('flipped-count').textContent = flippedVisible;
+  document.getElementById('total-count').textContent = filtered.length;
+  const pct = filtered.length ? (flippedVisible / filtered.length * 100) : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function filter(role, btn) {
+  currentFilter = role;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function resetAll() {
+  flippedSet.clear();
+  document.querySelectorAll('.card-wrap').forEach(w => w.classList.remove('flipped'));
+  updateStats();
+}
+
+function shuffleDeck() {
+  shuffle(order);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
